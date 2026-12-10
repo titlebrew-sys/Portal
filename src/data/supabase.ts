@@ -222,6 +222,11 @@ export function liveStore(isOwner: () => boolean, myName: () => string = () => '
     async addWaste(rows) {
       check(await db().from('waste').insert(rows.map((r) => ({ date: r.date, item: r.item, qty: r.qty, reason: r.reason, logged_by: r.loggedBy }))));
     },
+    async deleteWaste(id) {
+      // select() so a blocked delete (not the owner) shows as an error, not a silent no-op
+      const gone = check(await db().from('waste').delete().eq('id', id).select('id')) as any[];
+      if (!gone.length) throw new Error('Only the owner can delete waste rows.');
+    },
     async sendOrder(o, takeLpo) {
       let lpo: number | null = null;
       if (takeLpo) lpo = check(await db().rpc('take_lpo_number')) as number;

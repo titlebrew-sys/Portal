@@ -10,6 +10,7 @@ const COLOR: Record<WasteReason, string> = { Expired: 'var(--bad)', Damaged: 'va
 
 export function Waste() {
   const { data, me, today, store, run } = useApp();
+  const owner = me.role === 'owner';
   const names = data.items.filter((i) => i.active && i.area !== 'Weekly').sort((a, b) => (a.area === b.area ? a.sort - b.sort : a.area === 'Kitchen' ? -1 : 1)).map((i) => i.name);
   const [item, setItem] = useState(names[0] ?? '');
   const [qty, setQty] = useState('1');
@@ -63,10 +64,24 @@ export function Waste() {
         <h2>Clearance log</h2>
         <div className="tbl-wrap">
           <table>
-            <thead><tr><th>Date</th><th>Item</th><th className="n">Qty</th><th>Reason</th><th>By</th></tr></thead>
+            <thead><tr><th>Date</th><th>Item</th><th className="n">Qty</th><th>Reason</th><th>By</th>{owner && <th />}</tr></thead>
             <tbody>
               {log.map((w) => (
-                <tr key={w.id}><td>{fmtShortDate(w.date)}</td><td>{w.item}</td><td className="n">{fmtNum(w.qty)}</td><td>{w.reason}</td><td>{w.loggedBy}</td></tr>
+                <tr key={w.id}><td>{fmtShortDate(w.date)}</td><td>{w.item}</td><td className="n">{fmtNum(w.qty)}</td><td>{w.reason}</td><td>{w.loggedBy}</td>
+                  {owner && (
+                    <td>
+                      <button
+                        type="button"
+                        className="btn sm"
+                        onClick={() => {
+                          if (window.confirm(`Delete this row? ${w.item}, ${fmtNum(w.qty)}, ${w.reason}, ${fmtShortDate(w.date)}`)) run(() => store.deleteWaste(w.id), 'Deleted from the clearance log.');
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  )}
+                </tr>
               ))}
             </tbody>
           </table>

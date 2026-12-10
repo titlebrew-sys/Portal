@@ -10,6 +10,7 @@ export interface Store {
   load(): Promise<AppData>;
   saveCounts(rows: CountRow[], session: CountSession): Promise<void>;
   addWaste(rows: Omit<WasteRow, 'id'>[]): Promise<void>;
+  deleteWaste(id: string): Promise<void>;
   /** Saves a sent order. When takeLpo is true it also takes the next LPO number. */
   sendOrder(o: NewOrder, takeLpo: boolean): Promise<Order>;
   receiveOrder(id: string, received: { ruleId: string; qty: number }[], by: string): Promise<void>;

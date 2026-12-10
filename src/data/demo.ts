@@ -67,6 +67,10 @@ export function demoStore(): Store {
       data = { ...data, waste: [...data.waste, ...rows.map((r) => ({ ...r, id: crypto.randomUUID() }))] };
       save();
     },
+    async deleteWaste(id) {
+      data = { ...data, waste: data.waste.filter((w) => w.id !== id) };
+      save();
+    },
     async sendOrder(o, takeLpo) {
       const order = { ...o, id: crypto.randomUUID(), lpoNumber: takeLpo ? data.lpoNext : null, receivedAt: null, receivedBy: null, received: null };
       data = { ...data, orders: [...data.orders, order], lpoNext: takeLpo ? data.lpoNext + 1 : data.lpoNext };
